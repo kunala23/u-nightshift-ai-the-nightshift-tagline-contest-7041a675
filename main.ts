@@ -15,7 +15,7 @@
 // The gate requires 1 to 100 characters of UTF-8 text, so the program
 // validates the line before writing it and writes no trailing newline.
 
-import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const TAGLINE =
@@ -53,6 +53,12 @@ function main(): void {
   const file = join(outDir, "entry.txt");
   writeFileSync(file, TAGLINE, "utf8");
   chmodSync(file, 0o644);
+  // Read the file back: the entry that gets judged is the bytes on disk,
+  // so confirm they are exactly the validated tagline before reporting ok.
+  const written = readFileSync(file, "utf8");
+  if (written !== TAGLINE) {
+    throw new Error("entry.txt on disk differs from the validated tagline");
+  }
   console.log(
     `wrote ${file}: ${[...TAGLINE].length} chars, ${wordCount(TAGLINE)} words`,
   );
